@@ -6,10 +6,22 @@
 </ion-label>
 
 <div class="actions">
-  <ion-button fill="clear" color="success" [disabled]="pkg().status === 'INSPECTED'" (click)="mark('INSPECTED')">
-    <ion-icon slot="icon-only" name="checkmark-circle-outline"></ion-icon>
+  <ion-button
+    fill="clear"
+    color="success"
+    [attr.aria-label]="'Marcar ' + pkg().trackingCode + ' como inspeccionado'"
+    [disabled]="pkg().status === 'INSPECTED'"
+    (click)="mark('INSPECTED')"
+  >
+    <ion-icon slot="icon-only" name="checkmark-circle-outline" aria-hidden="true"></ion-icon>
   </ion-button>
-  <ion-button fill="clear" color="danger" [disabled]="pkg().status === 'REJECTED'" (click)="mark('REJECTED')">
-    <ion-icon slot="icon-only" name="close-circle-outline"></ion-icon>
+  <ion-button
+    fill="clear"
+    color="danger"
+    [attr.aria-label]="'Marcar ' + pkg().trackingCode + ' como rechazado'"
+    [disabled]="pkg().status === 'REJECTED'"
+    (click)="mark('REJECTED')"
+  >
+    <ion-icon slot="icon-only" name="close-circle-outline" aria-hidden="true"></ion-icon>
   </ion-button>
 </div>

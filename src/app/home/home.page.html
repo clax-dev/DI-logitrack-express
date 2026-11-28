@@ -13,7 +13,7 @@
 </ion-header>
 
 <ion-content>
-  <div class="summary">
+  <div class="summary" role="status" aria-live="polite">
     <span>{{ visiblePackages().length }} paquetes en cinta</span>
     @if (pendingCount() > 0) {
     <ion-badge color="warning">{{ pendingCount() }} pendientes</ion-badge>
@@ -28,17 +28,25 @@
       </ion-item>
 
       <ion-item-options side="end">
-        <ion-item-option color="success" (click)="setStatus(pkg.id, 'INSPECTED', sliding)">
-          <ion-icon slot="icon-only" name="checkmark-circle-outline"></ion-icon>
+        <ion-item-option
+          color="success"
+          [attr.aria-label]="'Marcar ' + pkg.trackingCode + ' como inspeccionado'"
+          (click)="setStatus(pkg.id, 'INSPECTED', sliding)"
+        >
+          <ion-icon slot="icon-only" name="checkmark-circle-outline" aria-hidden="true"></ion-icon>
         </ion-item-option>
-        <ion-item-option color="danger" (click)="setStatus(pkg.id, 'REJECTED', sliding)">
-          <ion-icon slot="icon-only" name="close-circle-outline"></ion-icon>
+        <ion-item-option
+          color="danger"
+          [attr.aria-label]="'Marcar ' + pkg.trackingCode + ' como rechazado'"
+          (click)="setStatus(pkg.id, 'REJECTED', sliding)"
+        >
+          <ion-icon slot="icon-only" name="close-circle-outline" aria-hidden="true"></ion-icon>
         </ion-item-option>
       </ion-item-options>
     </ion-item-sliding>
     } @empty {
     <div class="empty-state">
-      <ion-icon name="cube-outline"></ion-icon>
+      <ion-icon name="cube-outline" aria-hidden="true"></ion-icon>
       <p>No hay paquetes que coincidan con «{{ searchTerm() }}».</p>
     </div>
     }
