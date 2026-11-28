@@ -24,13 +24,7 @@
     @for (pkg of visiblePackages(); track pkg.id) {
     <ion-item-sliding #sliding>
       <ion-item class="package-item" [class]="'status-' + pkg.status.toLowerCase()">
-        <ion-icon slot="start" name="cube-outline"></ion-icon>
-        <ion-label>
-          <h2 class="tracking">{{ pkg.trackingCode }}</h2>
-          <p>{{ pkg.destinationHub }} · {{ pkg.weightKg | number: '1.1-1' }} kg</p>
-          <p class="meta">Prioridad {{ priorityLabel[pkg.priority] }} · {{ pkg.timestamp | date: 'HH:mm' }}</p>
-        </ion-label>
-        <ion-badge slot="end" [color]="statusColor[pkg.status]">{{ statusLabel[pkg.status] }}</ion-badge>
+        <app-package-card [pkg]="pkg" (statusChange)="onStatusChange($event)"></app-package-card>
       </ion-item>
 
       <ion-item-options side="end">

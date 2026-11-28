@@ -1,4 +1,3 @@
-import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
@@ -10,7 +9,6 @@ import {
   IonItemOption,
   IonItemOptions,
   IonItemSliding,
-  IonLabel,
   IonList,
   IonSearchbar,
   IonSelect,
@@ -21,10 +19,11 @@ import {
 import { addIcons } from 'ionicons';
 import { checkmarkCircleOutline, closeCircleOutline, cubeOutline } from 'ionicons/icons';
 
-import type { PackageStatus } from '../models/package.model';
+import { PackageCardComponent } from '../components/package-card/package-card.component';
+import type { PackageStatus, StatusChange } from '../models/package.model';
 import { PackageService } from '../services/package.service';
 import type { PriorityFilter } from '../shared/package-ui';
-import { PRIORITY_FILTER_OPTIONS, PRIORITY_LABEL, STATUS_COLOR, STATUS_LABEL } from '../shared/package-ui';
+import { PRIORITY_FILTER_OPTIONS } from '../shared/package-ui';
 
 /**
  * Vista principal (ViewModel de la pantalla de recepción).
@@ -36,8 +35,6 @@ import { PRIORITY_FILTER_OPTIONS, PRIORITY_LABEL, STATUS_COLOR, STATUS_LABEL } f
   styleUrls: ['home.page.scss'],
   imports: [
     FormsModule,
-    DatePipe,
-    DecimalPipe,
     IonHeader,
     IonToolbar,
     IonTitle,
@@ -50,9 +47,9 @@ import { PRIORITY_FILTER_OPTIONS, PRIORITY_LABEL, STATUS_COLOR, STATUS_LABEL } f
     IonItem,
     IonItemOptions,
     IonItemOption,
-    IonLabel,
     IonBadge,
     IonIcon,
+    PackageCardComponent,
   ],
 })
 export class HomePage {
@@ -64,9 +61,6 @@ export class HomePage {
 
   // Diccionarios de presentación expuestos a la plantilla
   readonly priorityOptions = PRIORITY_FILTER_OPTIONS;
-  readonly statusLabel = STATUS_LABEL;
-  readonly statusColor = STATUS_COLOR;
-  readonly priorityLabel = PRIORITY_LABEL;
 
   readonly pendingCount = this.packageService.pendingCount;
 
@@ -83,6 +77,12 @@ export class HomePage {
     addIcons({ checkmarkCircleOutline, closeCircleOutline, cubeOutline });
   }
 
+  /** Recibe el evento del hijo y delega el cambio en el servicio (única fuente de verdad). */
+  onStatusChange(change: StatusChange): void {
+    this.packageService.updateStatus(change.id, change.newStatus);
+  }
+
+  /** Acciones rápidas por deslizamiento (ion-item-sliding). */
   setStatus(id: string, status: PackageStatus, sliding?: IonItemSliding): void {
     this.packageService.updateStatus(id, status);
     void sliding?.close();
