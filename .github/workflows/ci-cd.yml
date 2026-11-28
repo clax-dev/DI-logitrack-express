@@ -1,0 +1,76 @@
+# Pipeline CI/CD de LogiTrack Express
+#
+#   calidad ──► accesibilidad (Lighthouse CI, exige 100/100)
+#          └──► docker-aws (imagen nginx + despliegue en S3 emulado con LocalStack + smoke test)
+#
+# El despliegue a producción (Vercel) lo hace la integración Git de Vercel:
+#   - cada Pull Request genera una URL de previsualización
+#   - cada merge en main publica en producción
+# Si cualquier job falla, el PR queda en rojo y no debe fusionarse.
+name: CI/CD
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  calidad:
+    name: Lint · tests · build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx ng lint
+      - run: npx ng test --no-watch
+      - run: npx ng build --configuration production
+      - uses: actions/upload-artifact@v4
+        with:
+          name: www
+          path: www
+          retention-days: 7
+
+  accesibilidad:
+    name: Lighthouse CI (a11y = 100)
+    needs: calidad
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: www
+          path: www
+      - run: npx --yes @lhci/cli@0.15.x autorun
+        env:
+          LHCI_BUILD_CONTEXT__CURRENT_BRANCH: ${{ github.head_ref || github.ref_name }}
+
+  docker-aws:
+    name: Docker + despliegue en AWS emulado (LocalStack)
+    needs: calidad
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construir imágenes y levantar el entorno
+        run: docker compose up --build -d
+      - name: Esperar a que termine el despliegue en S3
+        run: |
+          docker wait logitrack-express-s3-deploy-1
+          docker compose logs s3-deploy
+          test "$(docker inspect -f '{{.State.ExitCode}}' logitrack-express-s3-deploy-1)" = "0"
+      - name: Smoke test (nginx y sitio web S3)
+        run: |
+          curl -sf http://localhost:8080/home | grep -q "LogiTrack Express"
+          curl -sf http://logitrack-express.s3-website.localhost.localstack.cloud:4566/ | grep -q "LogiTrack Express"
+          echo "✔ La app responde en nginx (8080) y en el bucket S3 emulado"
+      - name: Apagar el entorno
+        if: always()
+        run: docker compose down -v
