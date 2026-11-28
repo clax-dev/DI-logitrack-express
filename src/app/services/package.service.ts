@@ -1,6 +1,7 @@
 import { Injectable, computed, signal } from '@angular/core';
 
 import type { PackageStatus, WarehousePackage } from '../models/package.model';
+
 import { MOCK_PACKAGES } from './package.mock';
 
 /**
@@ -19,9 +20,7 @@ export class PackageService {
   readonly packages = this._packages.asReadonly();
 
   /** Paquetes que aún esperan inspección (estado derivado, se recalcula solo). */
-  readonly pendingCount = computed(
-    () => this._packages().filter((p) => p.status === 'IN_TRANSIT').length,
-  );
+  readonly pendingCount = computed(() => this._packages().filter((p) => p.status === 'IN_TRANSIT').length);
 
   /**
    * Cambia el estado de un paquete sin mutar el array original.

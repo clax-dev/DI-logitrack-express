@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 
 import { TRACKING_CODE_PATTERN } from '../models/package.model';
+
 import { MOCK_PACKAGES } from './package.mock';
 import { PackageService } from './package.service';
 

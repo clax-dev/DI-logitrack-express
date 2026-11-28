@@ -1,12 +1,90 @@
-import { Component } from '@angular/core';
-import { IonHeader, IonToolbar, IonTitle, IonContent } from '@ionic/angular';
+import { DatePipe, DecimalPipe } from '@angular/common';
+import { Component, computed, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import {
+  IonBadge,
+  IonContent,
+  IonHeader,
+  IonIcon,
+  IonItem,
+  IonItemOption,
+  IonItemOptions,
+  IonItemSliding,
+  IonLabel,
+  IonList,
+  IonSearchbar,
+  IonSelect,
+  IonSelectOption,
+  IonTitle,
+  IonToolbar,
+} from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import { checkmarkCircleOutline, closeCircleOutline, cubeOutline } from 'ionicons/icons';
 
+import type { PackageStatus } from '../models/package.model';
+import { PackageService } from '../services/package.service';
+import type { PriorityFilter } from '../shared/package-ui';
+import { PRIORITY_FILTER_OPTIONS, PRIORITY_LABEL, STATUS_COLOR, STATUS_LABEL } from '../shared/package-ui';
+
+/**
+ * Vista principal (ViewModel de la pantalla de recepción).
+ * No guarda paquetes: los lee del servicio y solo añade estado de UI (búsqueda y filtro).
+ */
 @Component({
   selector: 'app-home',
   templateUrl: 'home.page.html',
   styleUrls: ['home.page.scss'],
-  imports: [IonHeader, IonToolbar, IonTitle, IonContent],
+  imports: [
+    FormsModule,
+    DatePipe,
+    DecimalPipe,
+    IonHeader,
+    IonToolbar,
+    IonTitle,
+    IonContent,
+    IonSelect,
+    IonSelectOption,
+    IonSearchbar,
+    IonList,
+    IonItemSliding,
+    IonItem,
+    IonItemOptions,
+    IonItemOption,
+    IonLabel,
+    IonBadge,
+    IonIcon,
+  ],
 })
 export class HomePage {
-  constructor() {}
+  private readonly packageService = inject(PackageService);
+
+  // Estado de UI enlazado en dos direcciones con [(ngModel)]
+  readonly searchTerm = signal('');
+  readonly priorityFilter = signal<PriorityFilter>('ALL');
+
+  // Diccionarios de presentación expuestos a la plantilla
+  readonly priorityOptions = PRIORITY_FILTER_OPTIONS;
+  readonly statusLabel = STATUS_LABEL;
+  readonly statusColor = STATUS_COLOR;
+  readonly priorityLabel = PRIORITY_LABEL;
+
+  readonly pendingCount = this.packageService.pendingCount;
+
+  /** Lista visible: se recalcula sola cuando cambia la búsqueda, el filtro o el estado del servicio. */
+  readonly visiblePackages = computed(() => {
+    const term = this.searchTerm().toUpperCase();
+    const priority = this.priorityFilter();
+    return this.packageService
+      .packages()
+      .filter((p) => (priority === 'ALL' || p.priority === priority) && p.trackingCode.includes(term));
+  });
+
+  constructor() {
+    addIcons({ checkmarkCircleOutline, closeCircleOutline, cubeOutline });
+  }
+
+  setStatus(id: string, status: PackageStatus, sliding?: IonItemSliding): void {
+    this.packageService.updateStatus(id, status);
+    void sliding?.close();
+  }
 }
