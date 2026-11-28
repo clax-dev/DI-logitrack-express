@@ -78,3 +78,6 @@ Thumbs.db
 # Entorno local
 .env
 /.lighthouseci
+
+.vercel
+.env*
