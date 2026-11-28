@@ -8,7 +8,13 @@
     </ion-select>
   </ion-toolbar>
   <ion-toolbar class="brand-toolbar">
-    <ion-searchbar placeholder="Buscar por código LTK-XXXX-ES" [(ngModel)]="searchTerm"></ion-searchbar>
+    <!-- debounce: Ionic retrasa ionInput 250 ms tras la última tecla (equivale a debounceTime) -->
+    <ion-searchbar
+      placeholder="Buscar por código LTK-XXXX-ES"
+      aria-label="Buscar paquete por código de seguimiento"
+      [debounce]="250"
+      [(ngModel)]="searchTerm"
+    ></ion-searchbar>
   </ion-toolbar>
 </ion-header>
 

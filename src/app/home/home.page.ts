@@ -22,6 +22,7 @@ import { checkmarkCircleOutline, closeCircleOutline, cubeOutline } from 'ionicon
 import { PackageCardComponent } from '../components/package-card/package-card.component';
 import type { PackageStatus, StatusChange } from '../models/package.model';
 import { PackageService } from '../services/package.service';
+import { filterPackages, normalizeTerm } from '../shared/package-filter';
 import type { PriorityFilter } from '../shared/package-ui';
 import { PRIORITY_FILTER_OPTIONS } from '../shared/package-ui';
 
@@ -64,14 +65,23 @@ export class HomePage {
 
   readonly pendingCount = this.packageService.pendingCount;
 
-  /** Lista visible: se recalcula sola cuando cambia la búsqueda, el filtro o el estado del servicio. */
-  readonly visiblePackages = computed(() => {
-    const term = this.searchTerm().toUpperCase();
-    const priority = this.priorityFilter();
-    return this.packageService
-      .packages()
-      .filter((p) => (priority === 'ALL' || p.priority === priority) && p.trackingCode.includes(term));
-  });
+  /**
+   * Término normalizado. `computed` solo propaga si el valor CAMBIA (igualdad por defecto),
+   * así que "ltk" → "LTK " no recalcula la lista: equivale a distinctUntilChanged.
+   */
+  private readonly normalizedTerm = computed(() => normalizeTerm(this.searchTerm()));
+
+  /**
+   * Lista visible derivada de tres fuentes (servicio + búsqueda + prioridad).
+   * Sin subscribe(): no hay nada que cancelar, por tanto no puede haber fuga de memoria,
+   * y reacciona también cuando el servicio cambia un estado (no solo al teclear).
+   */
+  readonly visiblePackages = computed(() =>
+    filterPackages(this.packageService.packages(), {
+      term: this.normalizedTerm(),
+      priority: this.priorityFilter(),
+    }),
+  );
 
   constructor() {
     addIcons({ checkmarkCircleOutline, closeCircleOutline, cubeOutline });
