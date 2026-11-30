@@ -292,6 +292,7 @@ R.append('''<h4>Análisis crítico (concepto 4.1.12)</h4>
 <li><code>startWith</code> va antes de <code>debounceTime</code>, así que hay 300 ms en blanco.</li>
 <li>Elimina el <code>aria-label</code> del buscador.</li>
 </ul></td><td>Alta</td></tr>
+<tr><td><b>Concurrencia</b> (condiciones de carrera)</td><td>Si el filtro lanzara una petición por tecla, las respuestas podrían llegar <b>desordenadas</b>. Por ejemplo, la de «LTK-A» tarda 600 ms y la de «LTK-A7» tarda 100 ms: la antigua llega después y <b>pisa</b> a la nueva, y el operario ve resultados que no corresponden a lo escrito.<ul><li><code>switchMap</code> lo evita <b>cancelando</b> la petición anterior; con <code>mergeMap</code> o <code>concatMap</code> el fallo existiría o se acumularía cola.</li><li>La IA <b>acierta en el operador</b>, pero lo aplica sobre <code>of(mockPackages)</code>, que es síncrono: no hay nada que cancelar y el operador solo añade complejidad.</li><li>Con <code>computed()</code> la carrera <b>no puede darse</b>: el cálculo es síncrono y siempre usa el último valor del término.</li></ul></td><td>Diseño (correcto, pero innecesario aquí)</td></tr>
 <tr><td><b>¿Sobreingeniería?</b></td><td><code>switchMap</code> cancela operaciones asíncronas, y aquí el filtrado es local y síncrono. Se resuelve con <code>computed()</code>.</td><td>Diseño</td></tr></table>
 <h4>Código final integrado</h4>
 <ol><li><b>Debounce en el origen:</b> <code>[debounce]="250"</code> del <code>ion-searchbar</code>.</li>
