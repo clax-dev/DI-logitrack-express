@@ -4,7 +4,9 @@
 #   2. pruebas REST/RLS con curl  -> evid/rls-*.log          -> shots/supa-rls.png
 #   3. app en línea (pestaña Red) -> shots/supa-online.png
 #   4. persistencia tras recargar -> shots/supa-persist.png  (luego se deja el paquete como estaba)
-# Requisitos: build servida en http://localhost:4300 (npx http-server www -p 4300 -s)
+# Requisitos: build servida en http://localhost:4300 con fallback SPA (npx serve -s www -l 4300)
+# Nota: Ionic mueve el aria-label del host ion-button a su <button> interno; por eso el clic
+# localiza el botón por la tarjeta que contiene el código.
 # La contraseña de la BD se lee de supabase_password.txt y NUNCA se imprime.
 set -uo pipefail
 
@@ -52,8 +54,8 @@ EOF
 cd "$HERE" && node term-shot.mjs "$(win "$EVID/spec-supabase.json")"
 
 # 3 y 4. la app contra la BD real -------------------------------------------------------
-node devtools-shot.mjs http://localhost:4300/ "$(win "$SHOTS/supa-online.png")" '[{"wait":3000}]' network
+node devtools-shot.mjs http://localhost:4300/ "$(win "$SHOTS/supa-online.png")" '[{"wait":1500},{"reload":true},{"wait":2500}]' network
 node devtools-shot.mjs http://localhost:4300/ "$(win "$SHOTS/supa-persist.png")" \
-  '[{"wait":3000},{"click":"[aria-label=\"Marcar LTK-A7K2-ES como inspeccionado\"]"},{"wait":2500},{"reload":true},{"wait":3000}]' network
+  '[{"wait":3000},{"click":"app-package-card:has-text(\"LTK-A7K2-ES\") ion-button[color=\"success\"]"},{"wait":2500},{"reload":true},{"wait":3000}]' network
 curl -s -o /dev/null "${H[@]}" -X PATCH -H 'Content-Type: application/json' "$URL?id=eq.$ID" -d '{"status":"IN_TRANSIT"}'
 echo "evidencias de Supabase generadas"
