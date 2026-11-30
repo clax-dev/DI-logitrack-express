@@ -1,2 +1,19 @@
 // For information on how to create your own theme, please refer to:
 // https://ionicframework.com/docs/theming/
+
+/*
+ * Tokens de accesibilidad (WCAG 2.1 AA) para el tema oscuro de almacén.
+ * --lt-text-secondary: #b4b9c2 sobre #1b1b1b da 9.1:1 (mínimo exigido 4.5:1).
+ */
+:root {
+  --lt-text-secondary: #b4b9c2;
+  --lt-focus-ring: #ffd54f;
+}
+
+/* WCAG 2.4.7: foco de teclado siempre visible */
+:focus-visible,
+ion-button.ion-focused,
+ion-item.ion-focused {
+  outline: 3px solid var(--lt-focus-ring);
+  outline-offset: 2px;
+}

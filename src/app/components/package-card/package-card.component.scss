@@ -1,0 +1,39 @@
+:host {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 8px;
+}
+
+.info {
+  flex: 1;
+}
+
+.tracking {
+  font-family: 'Roboto Mono', ui-monospace, monospace;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.info p {
+  color: var(--lt-text-secondary);
+}
+
+ion-badge {
+  margin-top: 6px;
+}
+
+.actions {
+  display: flex;
+  gap: 4px;
+
+  /* Ergonomía (WCAG 2.5.5): objetivos táctiles de 48x48 px para usar con guantes */
+  ion-button {
+    min-width: 48px;
+    min-height: 48px;
+  }
+
+  ion-icon {
+    font-size: 30px;
+  }
+}
