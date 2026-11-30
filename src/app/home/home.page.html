@@ -30,9 +30,13 @@
   </div>
 
   @if (mode() === 'demo' && !loading()) {
-  <div class="demo-banner" role="status">
-    <p>Sin conexión con la base de datos: se muestran datos de demostración y los cambios no se guardarán.</p>
-    <ion-button class="demo-retry" size="small" fill="outline" (click)="retry()">Reconectar</ion-button>
+  <!-- Contenedor intermedio: axe/Lighthouse calcula mal el fondo de los hijos directos de
+       ion-content (toma el del shadow DOM, #121212) y daría un falso fallo de contraste. -->
+  <div>
+    <div class="demo-banner" role="status">
+      <p>Sin conexión con la base de datos: se muestran datos de demostración y los cambios no se guardarán.</p>
+      <ion-button class="demo-retry" size="small" fill="outline" (click)="retry()">Reconectar</ion-button>
+    </div>
   </div>
   } @if (error(); as message) {
   <div class="error-state" role="alert">
