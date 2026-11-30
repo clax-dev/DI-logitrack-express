@@ -1,3 +1,4 @@
 tools/node_modules/
 tools/chrome-profile/
 out/
+__pycache__/
