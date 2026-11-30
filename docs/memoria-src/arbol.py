@@ -5,8 +5,8 @@ import html as _html
 from lib import h
 
 RAMAS = ('¿Qué problema resuelve?', '¿Cómo funciona por dentro?', '¿Cómo se aplica en LogiTrack?',
-         'Evidencia', 'Decisión y alternativa descartada')
-ICON = ('①', '②', '③', '④', '⑤')
+         'Evidencia', 'Decisión y alternativa descartada', 'Eficiencia, pros y contras')
+ICON = ('①', '②', '③', '④', '⑤', '⑥')
 
 
 def _li(label, body='', children=(), cls=''):
@@ -24,7 +24,15 @@ def arbol(raiz, *ramas_html, cls=''):
     return f'<div class="arbol {cls}"><div class="raiz">{raiz}</div><ul class="t">{"".join(ramas_html)}</ul></div>'
 
 
-def concepto(num, titulo, anchor, idea, problema, funciona, aplica, evidencia, decision, piezas=()):
+def balance(eficiencia, pros, contras):
+    """Rama ⑥: por qué la opción elegida es más eficiente + tabla de pros y contras."""
+    li = lambda xs: ''.join(f'<li>{x}</li>' for x in xs)
+    return (f'<p><b>Por qué es más eficiente:</b> {eficiencia}</p>'
+            f'<table class="pc"><tr><th>✅ Pros</th><th>❌ Contras</th></tr>'
+            f'<tr><td><ul>{li(pros)}</ul></td><td><ul>{li(contras)}</ul></td></tr></table>')
+
+
+def concepto(num, titulo, anchor, idea, problema, funciona, aplica, evidencia, decision, piezas=(), balance_html=''):
     """Bloque de teoría: título numerado + idea clave + árbol con las 5 ramas fijas."""
     nodos = [
         _li(f'{ICON[0]} {RAMAS[0]}', problema, cls='r1'),
@@ -33,6 +41,8 @@ def concepto(num, titulo, anchor, idea, problema, funciona, aplica, evidencia, d
         _li(f'{ICON[3]} {RAMAS[3]}', evidencia, cls='r4'),
         _li(f'{ICON[4]} {RAMAS[4]}', decision, cls='r5'),
     ]
+    if balance_html:
+        nodos.append(_li(f'{ICON[5]} {RAMAS[5]}', balance_html, cls='r6'))
     return (h(3, num, titulo, anchor)
             + f'<p class="idea"><b>💬 Idea clave.</b> {idea}</p>'
             + arbol(_html.escape(titulo), *nodos))
@@ -59,7 +69,12 @@ ARBOL_CSS = '''
 .arbol .et { font-weight: bold; color: #1f3f6e; }
 .arbol li.r1 > .nodo > .et { color: #8a1f1f; } .arbol li.r2 > .nodo > .et { color: #1f3f6e; }
 .arbol li.r3 > .nodo > .et { color: #2e6b2e; } .arbol li.r4 > .nodo > .et { color: #7a5200; }
-.arbol li.r5 > .nodo > .et { color: #5b2a86; }
+.arbol li.r5 > .nodo > .et { color: #5b2a86; } .arbol li.r6 > .nodo > .et { color: #0b6b6b; }
+.arbol table.pc { width: 100%; border-collapse: collapse; margin: 3pt 0 4pt; font-size: 9.4pt; break-inside: avoid; }
+.arbol table.pc th { padding: 3pt 6pt; text-align: left; }
+.arbol table.pc th:first-child { background: #e3f3e6; color: #1e5e2a; } .arbol table.pc th:last-child { background: #fbe6e6; color: #8a1f1f; }
+.arbol table.pc td { width: 50%; border: 1px solid #d5dbe3; padding: 3pt 6pt; vertical-align: top; }
+.arbol table.pc ul { margin: 0; padding-left: 13pt; } .arbol table.pc li { margin-bottom: 2pt; }
 .arbol code.pz { font-weight: bold; background: #e3eaf5; color: #1f3f6e; }
 .arbol figure.code { margin: 4pt 0 6pt; }
 .arbol table.tbl { margin: 4pt 0 6pt; font-size: 9pt; }

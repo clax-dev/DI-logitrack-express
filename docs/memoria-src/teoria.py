@@ -1,5 +1,12 @@
 # 4.1 Fundamentación teórica en modo árbol.
-from arbol import arbol, concepto, pieza, rama
+from arbol import arbol, pieza, rama
+from arbol import concepto as _concepto
+from balance_data import BALANCE
+
+
+def concepto(num, *a, **k):
+    """Concepto con sus 5 ramas + la rama ⑥ (eficiencia, pros y contras) de balance_data.py."""
+    return _concepto(num, *a, balance_html=BALANCE[num], **k)
 from lib import code, h
 
 T = []
@@ -7,13 +14,14 @@ add = T.append
 
 add(h(2, '4.1', 'Fundamentación teórica: árbol de conceptos', 'fundamentacion') + '''
 <p>Esta sección explica <b>por qué</b> la aplicación está construida así antes de mostrar <b>qué</b> se construyó (apartado 4.3). Los conceptos se presentan como un árbol que va de lo general a lo concreto: primero la plataforma, después la arquitectura y la reactividad, luego los datos y su seguridad, y por último la calidad y la entrega.</p>
-<p>Todos los conceptos se desarrollan con las mismas cinco ramas, para que se puedan comparar entre sí:</p>
+<p>Todos los conceptos se desarrollan con las mismas seis ramas, para que se puedan comparar entre sí:</p>
 <ol>
 <li><b>① ¿Qué problema resuelve?</b> El motivo por el que existe la tecnología. Sin el problema, la solución no se entiende.</li>
 <li><b>② ¿Cómo funciona por dentro?</b> El mecanismo y sus piezas. Es lo que permite razonar ante un fallo.</li>
 <li><b>③ ¿Cómo se aplica en LogiTrack?</b> El código real y el camino que sigue el dato.</li>
 <li><b>④ Evidencia.</b> Dónde se comprueba que funciona: un test, una auditoría o una captura.</li>
 <li><b>⑤ Decisión y alternativa descartada.</b> Qué otra opción había y por qué no se eligió.</li>
+<li><b>⑥ Eficiencia, pros y contras.</b> Qué gana la opción elegida y qué precio se paga por ella. Ninguna decisión es gratis.</li>
 </ol>''')
 
 add('<h4>Mapa general</h4>' + arbol(

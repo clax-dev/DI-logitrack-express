@@ -386,7 +386,15 @@ ADR = '<section class="page">' + h(2, '4.4', 'Registro de decisiones de arquitec
 <tr><td>10</td><td>Plan B en memoria con aviso + keep-alive</td><td>Mostrar solo un error</td><td>La app nunca se queda vacía y nunca finge datos reales (4.1.10).</td></tr>
 <tr><td>11</td><td>Accesibilidad 100 como regla del pipeline</td><td>Auditar solo al final</td><td>Las regresiones vienen de detalles pequeños (4.1.11).</td></tr>
 <tr><td>12</td><td>LocalStack 4.14 fijado</td><td>AWS real · <code>latest</code></td><td>Sin coste, reproducible y <code>latest</code> exige licencia (4.1.13).</td></tr>
-<tr><td>13</td><td>Vercel con integración Git</td><td>Despliegue manual con CLI</td><td>Producción siempre igual a <code>main</code> y verificada (4.1.14).</td></tr></table></section>'''
+<tr><td>13</td><td>Vercel con integración Git</td><td>Despliegue manual con CLI</td><td>Producción siempre igual a <code>main</code> y verificada (4.1.14).</td></tr></table>
+<h4>Balance global</h4>
+<p>Cada concepto de 4.1 tiene su rama ⑥ con los pros y contras concretos. Este es el balance resumido por bloques:</p>
+<table class="tbl"><tr><th>Bloque</th><th>Qué se gana</th><th>Qué precio se paga</th></tr>
+<tr><td>Plataforma</td><td>Un solo código web para navegador, tablet y móvil.</td><td>Algo de rendimiento frente al nativo, inapreciable en una app de listas.</td></tr>
+<tr><td>Arquitectura</td><td>Capas con una única responsabilidad: el cambio de base de datos no tocó la vista.</td><td>Más ficheros y disciplina para respetar las capas.</td></tr>
+<tr><td>Reactividad</td><td>Repintado quirúrgico y estado sin suscripciones.</td><td>Hay que guardar todo el estado en signals; RxJS queda para los flujos en el tiempo.</td></tr>
+<tr><td>Datos</td><td>PostgreSQL sin backend, seguridad en el servidor y app preparada para el fallo.</td><td>Dependencia de un proveedor que pausa los proyectos gratuitos; sin auditoría por operario.</td></tr>
+<tr><td>Calidad y entrega</td><td>Todo lo importante se verifica automáticamente en cada cambio.</td><td>Configuración inicial y unos minutos de pipeline por PR.</td></tr></table></section>'''
 
 C = '<section class="page">' + h(1, 5, 'CONCLUSIONES', 'conclusiones') + '''
 <ul>
