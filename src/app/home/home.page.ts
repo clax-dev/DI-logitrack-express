@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   IonBadge,
+  IonButton,
   IonContent,
   IonHeader,
   IonIcon,
@@ -13,11 +14,12 @@ import {
   IonSearchbar,
   IonSelect,
   IonSelectOption,
+  IonSpinner,
   IonTitle,
   IonToolbar,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { checkmarkCircleOutline, closeCircleOutline, cubeOutline } from 'ionicons/icons';
+import { alertCircleOutline, checkmarkCircleOutline, closeCircleOutline, cubeOutline } from 'ionicons/icons';
 
 import { PackageCardComponent } from '../components/package-card/package-card.component';
 import type { PackageStatus, StatusChange } from '../models/package.model';
@@ -49,7 +51,9 @@ import { PRIORITY_FILTER_OPTIONS } from '../shared/package-ui';
     IonItemOptions,
     IonItemOption,
     IonBadge,
+    IonButton,
     IonIcon,
+    IonSpinner,
     PackageCardComponent,
   ],
 })
@@ -64,6 +68,9 @@ export class HomePage {
   readonly priorityOptions = PRIORITY_FILTER_OPTIONS;
 
   readonly pendingCount = this.packageService.pendingCount;
+  readonly loading = this.packageService.loading;
+  readonly error = this.packageService.error;
+  readonly mode = this.packageService.mode;
 
   /**
    * Término normalizado. `computed` solo propaga si el valor CAMBIA (igualdad por defecto),
@@ -84,17 +91,22 @@ export class HomePage {
   );
 
   constructor() {
-    addIcons({ checkmarkCircleOutline, closeCircleOutline, cubeOutline });
+    addIcons({ alertCircleOutline, checkmarkCircleOutline, closeCircleOutline, cubeOutline });
   }
 
   /** Recibe el evento del hijo y delega el cambio en el servicio (única fuente de verdad). */
   onStatusChange(change: StatusChange): void {
-    this.packageService.updateStatus(change.id, change.newStatus);
+    void this.packageService.updateStatus(change.id, change.newStatus);
+  }
+
+  /** Reintenta la carga si la base de datos no respondió. */
+  retry(): void {
+    void this.packageService.load();
   }
 
   /** Acciones rápidas por deslizamiento (ion-item-sliding). */
   setStatus(id: string, status: PackageStatus, sliding?: IonItemSliding): void {
-    this.packageService.updateStatus(id, status);
     void sliding?.close();
+    void this.packageService.updateStatus(id, status);
   }
 }

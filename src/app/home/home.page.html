@@ -20,12 +20,32 @@
 
 <ion-content>
   <div class="summary" role="status" aria-live="polite">
+    @if (loading()) {
+    <span>Conectando con la base de datos…</span>
+    } @else {
     <span>{{ visiblePackages().length }} paquetes en cinta</span>
-    @if (pendingCount() > 0) {
+    } @if (!loading() && pendingCount() > 0) {
     <ion-badge color="warning">{{ pendingCount() }} pendientes</ion-badge>
     }
   </div>
 
+  @if (mode() === 'demo' && !loading()) {
+  <div class="demo-banner" role="status">
+    <p>Sin conexión con la base de datos: se muestran datos de demostración y los cambios no se guardarán.</p>
+    <ion-button class="demo-retry" size="small" fill="outline" (click)="retry()">Reconectar</ion-button>
+  </div>
+  } @if (error(); as message) {
+  <div class="error-state" role="alert">
+    <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
+    <p>{{ message }}</p>
+    <ion-button fill="outline" (click)="retry()">Reintentar</ion-button>
+  </div>
+  } @if (loading()) {
+  <div class="loading-state" role="status">
+    <ion-spinner name="crescent" aria-hidden="true"></ion-spinner>
+    <p>Cargando paquetes…</p>
+  </div>
+  } @else {
   <ion-list lines="none">
     @for (pkg of visiblePackages(); track pkg.id) {
     <ion-item-sliding #sliding>
@@ -57,4 +77,5 @@
     </div>
     }
   </ion-list>
+  }
 </ion-content>
