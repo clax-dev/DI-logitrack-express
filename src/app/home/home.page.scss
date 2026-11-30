@@ -29,7 +29,9 @@
   }
 }
 
-.empty-state {
+.empty-state,
+.loading-state,
+.error-state {
   text-align: center;
   padding: 48px 24px;
   color: var(--ion-color-medium);
@@ -42,4 +44,33 @@
 .brand-toolbar {
   --background: #10151c;
   --color: #ffffff;
+}
+
+.error-state {
+  color: var(--ion-color-danger-shade);
+  padding-block: 24px;
+}
+
+.demo-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 8px 12px 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #fff4d6;
+  color: #3d2c00;
+  font-size: 0.85rem;
+
+  p {
+    margin: 0;
+  }
+
+  // Colores fijos: el banner es claro también en modo oscuro (contraste AA)
+  .demo-retry {
+    --color: #3d2c00;
+    --border-color: #3d2c00;
+    flex-shrink: 0;
+  }
 }

@@ -1,7 +1,10 @@
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 
+import { InMemoryPackageRepository } from '../services/in-memory-package.repository';
 import { MOCK_PACKAGES } from '../services/package.mock';
+import { PackageRepository } from '../services/package.repository';
+import { PackageService } from '../services/package.service';
 
 import { HomePage } from './home.page';
 
@@ -10,6 +13,10 @@ describe('HomePage', () => {
   let fixture: ComponentFixture<HomePage>;
 
   beforeEach(async () => {
+    TestBed.configureTestingModule({
+      providers: [{ provide: PackageRepository, useClass: InMemoryPackageRepository }],
+    });
+    await TestBed.inject(PackageService).ready;
     fixture = TestBed.createComponent(HomePage);
     component = fixture.componentInstance;
     fixture.detectChanges();

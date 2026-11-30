@@ -1,0 +1,26 @@
+# Mantiene despierto el proyecto de Supabase.
+#
+# En el plan gratuito, Supabase pausa los proyectos tras 7 días sin actividad: la app
+# pasaría a "modo demostración". Este workflow hace una consulta de solo lectura cada
+# 3 días (lunes y jueves) para que nunca llegue a pausarse.
+# Usa la clave publishable (pública, ya está en el frontend); no necesita secretos.
+#
+# Nota: GitHub desactiva los workflows programados si el repo pasa 60 días sin commits.
+name: Supabase keep-alive
+
+on:
+  schedule:
+    - cron: '0 6 * * 1,4'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Consulta de solo lectura a warehouse_packages
+        run: |
+          status=$(curl -s -o /dev/null -w "%{http_code}" \
+            "https://diwlbtqmfrdfniwlhfgq.supabase.co/rest/v1/warehouse_packages?select=id&limit=1" \
+            -H "apikey: sb_publishable_hMAwXb1iSkVQQLxtpYHWwA_3Ov7wwbe")
+          echo "Supabase respondió HTTP $status"
+          test "$status" = "200"
